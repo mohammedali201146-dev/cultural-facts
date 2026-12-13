@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>موسوعة المعلومات الثقافية التفاعلية</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Cairo', sans-serif;
+      background-color: #090714;
+      color: #f8fafc;
+    }
+    .glass-card {
+      background: rgba(25, 20, 48, 0.65);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(168, 85, 247, 0.2);
+    }
+    .glass-card:hover {
+      border-color: rgba(245, 158, 11, 0.5);
+      box-shadow: 0 10px 30px -10px rgba(245, 158, 11, 0.15);
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col bg-gradient-to-br from-[#090714] via-[#130d2b] to-[#0c0a1d]">
+
+  <!-- الشريط العلوي -->
+  <header class="sticky top-0 z-20 backdrop-blur-md bg-[#090714]/80 border-b border-purple-500/20">
+    <div class="max-w-5xl mx-auto px-4 py-4 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-amber-500 to-purple-600 flex items-center justify-center text-xl shadow-lg">
+          ✨
+        </div>
+        <div>
+          <h1 class="text-xl font-extrabold bg-gradient-to-l from-amber-300 via-amber-400 to-purple-300 bg-clip-text text-transparent">
+            موسوعة المعلومات الثقافية
+          </h1>
+          <p class="text-xs text-purple-300/70">اكتشف حقائق مذهلة في العلوم والتاريخ والفضاء</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button id="favFilterBtn" onclick="toggleFavView()" class="px-3.5 py-2 rounded-xl text-sm font-semibold glass-card text-amber-300 hover:bg-amber-500/10 transition flex items-center gap-1.5">
+          <span>★</span>
+          <span>المفضلة (<span id="favCount">0</span>)</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-8 space-y-8">
+    <!-- بطاقة المعلومة العشوائية -->
+    <section class="relative overflow-hidden rounded-2xl p-6 sm:p-8 bg-gradient-to-r from-purple-900/50 via-indigo-900/40 to-amber-900/30 border border-amber-500/30 shadow-2xl">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-4">
+        <span id="randomCategory" class="inline-block w-fit px-3 py-1 rounded-full text-xs font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">
+          معلومة مميزة
+        </span>
+        <button onclick="showRandomFact()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-bold text-sm shadow-lg shadow-amber-500/20 transition active:scale-95 flex items-center justify-center gap-2">
+          <span>🎲</span>
+          <span>معلومة عشوائية جديدة</span>
+        </button>
+      </div>
+      <p id="randomFactText" class="text-lg sm:text-xl font-bold leading-relaxed text-white">
+        هل تعلم أن كوكب الزهرة يدور حول نفسه في اتجاه معاكس لمعظم كواكب المجموعة الشمسية، مما يجعل الشمس تشرق فيه من الغرب وتغرب في الشرق؟
+      </p>
+    </section>
+
+    <!-- أزرار التصنيفات -->
+    <section class="flex flex-wrap items-center gap-2" id="categoryButtons">
+      <button onclick="filterCategory('الكل')" data-cat="الكل" class="cat-btn active px-4 py-2 rounded-xl text-sm font-bold bg-amber-500 text-slate-950 transition">الكل</button>
+      <button onclick="filterCategory('علوم')" data-cat="علوم" class="cat-btn px-4 py-2 rounded-xl text-sm font-semibold glass-card text-purple-200 hover:text-white transition">🔬 علوم</button>
+      <button onclick="filterCategory('فضاء')" data-cat="فضاء" class="cat-btn px-4 py-2 rounded-xl text-sm font-semibold glass-card text-purple-200 hover:text-white transition">🚀 فضاء</button>
+      <button onclick="filterCategory('تاريخ')" data-cat="تاريخ" class="cat-btn px-4 py-2 rounded-xl text-sm font-semibold glass-card text-purple-200 hover:text-white transition">🏛️ تاريخ</button>
+      <button onclick="filterCategory('جغرافيا')" data-cat="جغرافيا" class="cat-btn px-4 py-2 rounded-xl text-sm font-semibold glass-card text-purple-200 hover:text-white transition">🌍 جغرافيا</button>
+    </section>
+
+    <!-- شبكة البطاقات -->
+    <section id="factsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></section>
+  </main>
+
+  <!-- إشعار النسخ -->
+  <div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 px-5 py-2.5 rounded-full bg-amber-500 text-slate-950 font-bold text-sm shadow-xl opacity-0 pointer-events-none transition-opacity duration-300">
+    تم نسخ المعلومة بنجاح!
+  </div>
+
+  <script>
+    const facts = [
+      { id: 1, category: 'فضاء', text: 'اليوم الواحد على كوكب الزهرة أطول من سنته؛ إذ يستغرق دورانه حول نفسه وقتاً أطول من دورانه حول الشمس.' },
+      { id: 2, category: 'علوم', text: 'يمتلك الأخطبوط ثلاثة قلوب وتسعة أدمغة، ويكون لون دمه أزرق لاحتوائه على النحاس بدلاً من الحديد.' },
+      { id: 3, category: 'تاريخ', text: 'تُعدّ مدينة البتراء في الأردن واحدة من عجائب الدنيا السبع الجديدة، وقد نُحتت بالكامل في الصخر الوردي.' },
+      { id: 4, category: 'جغرافيا', text: 'البحر الميت هو أخفض نقطة على سطح اليابسة في العالم، وتصل ملوحته إلى نحو عشرة أضعاف ملوحة المحيطات.' },
+      { id: 5, category: 'علوم', text: 'الضوء يستغرق حوالي 8 دقائق و20 ثانية ليصل من الشمس إلى كوكب الأرض.' },
+      { id: 6, category: 'فضاء', text: 'توجد في الفضاء سحابة عملاقة من الكحول والغازات في كوكبة العقاب تحتوي على كمية هائلة من الجزيئات العضوية.' },
+      { id: 7, category: 'تاريخ', text: 'جامعة القرويين في مدينة فاس المغربية تُصنف كأقدم جامعة مستمرة في العمل ومنح الشهادات في العالم.' },
+      { id: 8, category: 'جغرافيا', text: 'قارة أنتاركتيكا (القطب الجنوبي) هي أكبر صحراء في العالم من حيث المساحة لقلة هطول الأمطار فيها.' }
+    ];
+
+    let currentCategory = 'الكل';
+    let showOnlyFavs = false;
+    let favorites = JSON.parse(localStorage.getItem('cultural_favs') || '[]');
+
+    function updateFavCount() {
+      document.getElementById('favCount').textContent = favorites.length;
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.remove('opacity-0');
+      setTimeout(() => toast.classList.add('opacity-0'), 2000);
+    }
+
+    function copyFact(text) {
+      navigator.clipboard.writeText(text);
+      showToast('تم نسخ المعلومة إلى الحافظة!');
+    }
+
+    function toggleFavorite(id) {
+      if (favorites.includes(id)) {
+        favorites = favorites.filter(item => item !== id);
+      } else {
+        favorites.push(id);
+      }
+      localStorage.setItem('cultural_favs', JSON.stringify(favorites));
+      updateFavCount();
+      renderFacts();
+    }
+
+    function toggleFavView() {
+      showOnlyFavs = !showOnlyFavs;
+      const btn = document.getElementById('favFilterBtn');
+      btn.classList.toggle('bg-amber-500/20', showOnlyFavs);
+      btn.classList.toggle('border-amber-400', showOnlyFavs);
+      renderFacts();
+    }
+
+    function filterCategory(cat) {
+      currentCategory = cat;
+      showOnlyFavs = false;
+      document.querySelectorAll('.cat-btn').forEach(btn => {
+        if (btn.dataset.cat === cat) {
+          btn.className = 'cat-btn active px-4 py-2 rounded-xl text-sm font-bold bg-amber-500 text-slate-950 transition';
+        } else {
+          btn.className = 'cat-btn px-4 py-2 rounded-xl text-sm font-semibold glass-card text-purple-200 hover:text-white transition';
+        }
+      });
+      renderFacts();
+    }
+
+    function showRandomFact() {
+      const random = facts[Math.floor(Math.random() * facts.length)];
+      document.getElementById('randomCategory').textContent = `تصنيف: ${random.category}`;
+      document.getElementById('randomFactText').textContent = random.text;
+    }
+
+    function renderFacts() {
+      const grid = document.getElementById('factsGrid');
+      let filtered = facts;
+
+      if (showOnlyFavs) {
+        filtered = facts.filter(f => favorites.includes(f.id));
+      } else if (currentCategory !== 'الكل') {
+        filtered = facts.filter(f => f.category === currentCategory);
+      }
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="col-span-full text-center py-12 glass-card rounded-2xl text-purple-300">لا توجد معلومات لعرضها حالياً في هذا القسم.</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(fact => {
+        const isFav = favorites.includes(fact.id);
+        return `
+          <article class="glass-card rounded-2xl p-5 flex flex-col justify-between gap-4 transition duration-300">
+            <div>
+              <div class="flex items-center justify-between mb-3">
+                <span class="px-2.5 py-1 rounded-lg text-xs font-bold bg-purple-500/20 text-amber-300 border border-purple-400/20">
+                  ${fact.category}
+                </span>
+                <div class="flex items-center gap-2">
+                  <button onclick="copyFact('${fact.text.replace(/'/g, "\\'")}')" title="نسخ" class="p-1.5 rounded-lg hover:bg-white/10 text-purple-200 hover:text-amber-300 transition text-sm">
+                    📋
+                  </button>
+                  <button onclick="toggleFavorite(${fact.id})" title="مفضلة" class="p-1.5 rounded-lg hover:bg-white/10 text-lg transition ${isFav ? 'text-amber-400' : 'text-purple-300/50'}">
+                    ${isFav ? '★' : '☆'}
+                  </button>
+                </div>
+              </div>
+              <p class="text-slate-100 leading-relaxed font-medium">${fact.text}</p>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    updateFavCount();
+    renderFacts();
+  </script>
+</body>
+</html>
